@@ -1,17 +1,18 @@
-#include <pthread.h>
-#include <stdio.h>
 #include <sys/types.h>
 #include <sys/ipc.h>
 #include <sys/shm.h>
+#include <sys/wait.h>
+#include <sys/mman.h>
+#include <sys/resource.h>
+
+#include <pthread.h>
+#include <stdio.h>
 #include <fcntl.h>
 #include <stdlib.h>
 #include <unistd.h>
 #include <string.h>
-
-#include <sys/mman.h>
 #include <time.h>
 #include <errno.h>
-#include <sys/resource.h>
 
 extern int 	optind, opterr;
 extern char    *optarg;
@@ -40,9 +41,9 @@ double 		faults_per_sec_per_cpu;
 #define NBPP 16384
 
 void           *test(void *);
-void 		launch   (void);
+void 		launch(void);
 
-
+int
 main(int argc, char *argv[])
 {
 	int 		i        , j, c, stat, er = 0;
@@ -97,7 +98,8 @@ main(int argc, char *argv[])
 	clock_gettime(CLOCK_REALTIME, &wall_start);
 
 	if (verbose)
-		printf("Calculated pages=%ld pagesize=%ld.\n", pages, getpagesize());
+		printf("Calculated pages=%ld pagesize=%d.\n", pages,
+		    getpagesize());
 
 	mypid = getpid();
 	setpgid(0, mypid);
@@ -121,17 +123,23 @@ main(int argc, char *argv[])
 		wall.tv_nsec -= 1000000000;
 	}
 	if (verbose)
-		printf("Calculated faults=%ld. Real minor faults=%ld, major faults=%ld\n", pages, ruse.ru_minflt + ruse.ru_majflt);
+		printf("Calculated faults=%ld. Real minor"
+		    " faults=%ld, major faults=%ld\n", pages,
+		    ruse.ru_minflt, ruse.ru_majflt);
 	faults_per_sec = (double) pages / ((double) wall.tv_sec + (double) wall.tv_nsec / 1000000000.0);
 	faults_per_sec_per_cpu = (double) pages / (
 	    (double) (ruse.ru_utime.tv_sec + ruse.ru_stime.tv_sec) + ((double) (ruse.ru_utime.tv_usec + ruse.ru_stime.tv_usec) / 1000000.0));
 	if (title)
-		printf(" Gb Rep Thr CLine User System Wall flt/cpu/s fault/wsec\n");
-	printf("%3ld %2ld %4ld %3ld %4ld.%02lds%7ld.%02lds%4ld.%02lds%10.3f %10.3f\n",
+		printf("  Gb Rep Thr CLine     User   System     Wall"
+		       "    flt/cpu/s fault/wsec\n");
+	 printf(" %3ld %3ld %3ld %5ld %4lld.%02llds %4lld.%02llds %4lld.%02llds"		"   %10.3f %10.3f\n",
 	    gbyte, repeatcount, forkcnt, cachelines,
-	    ruse.ru_utime.tv_sec, ruse.ru_utime.tv_usec / 10000,
-	    ruse.ru_stime.tv_sec, ruse.ru_stime.tv_usec / 10000,
-	    wall.tv_sec, wall.tv_nsec / 10000000,
+	    (long long)ruse.ru_utime.tv_sec,
+	    (long long)ruse.ru_utime.tv_usec / 10000,
+	    (long long)ruse.ru_stime.tv_sec,
+	    (long long)ruse.ru_stime.tv_usec / 10000,
+	    (long long)wall.tv_sec,
+	    (long long)wall.tv_nsec / 10000000,
 	    faults_per_sec_per_cpu, faults_per_sec);
 	exit(0);
 }
@@ -165,7 +173,7 @@ do_shm(long shmlen)
 void
 launch()
 {
-	pthread_t 	ptid [128];
+	pthread_t 	ptid[128];
 	int 		i, j;
 
 	for (j = 0; j < forkcnt; j++)
@@ -193,14 +201,15 @@ test(void *arg)
 
 	id = (long) arg;
 	state[id] = 1;
-	while (!go);
-		p = malloc(bytes);
+	while (!go)
+		;
+	p = malloc(bytes);
 	//p = do_shm(bytes);
 	if (p == 0) {
-		printf("malloc of %Ld bytes failed.\n", bytes);
-		exit;
+		printf("malloc of %ld bytes failed.\n", bytes);
+		exit(1);
 	} else if (verbose)
-		printf("malloc of %Ld bytes succeeded\n", bytes);
+		printf("malloc of %ld bytes succeeded\n", bytes);
 	if (do_bzero)
 		bzero(p, bytes);
 	else {
