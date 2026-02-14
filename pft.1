@@ -1,0 +1,75 @@
+.\" $OpenBSD$
+.\"
+.\" Copyright (c) 2025 Martin Pieuchot <mpi@openbsd.org>
+.\"
+.\" Permission to use, copy, modify, and distribute this software for any
+.\" purpose with or without fee is hereby granted, provided that the above
+.\" copyright notice and this permission notice appear in all copies.
+.\"
+.\" THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+.\" WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+.\" MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+.\" ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+.\" WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+.\" ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+.\" OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+.\"
+.Dd $Mdocdate: September 14 2024 $
+.Dt PFT 1
+.Os
+.Sh NAME
+.Nm pft
+.Nd pagefault micro benchmark
+.Sh SYNOPSIS
+.Nm pft
+.Op Fl cfgkmrsvzHt
+.Op Ar argument ...
+.Sh DESCRIPTION
+The
+.Nm
+utility measures how fast pages can be faulted in.
+.Pp
+The options are as follows:
+.Bl -tag -width Ds
+.It Fl c Ar number
+Dirty pages based on
+.Ar number
+cachelines.
+.It Fl f Ar count
+Create
+.Ar count
+threads.
+.It Fl g Ar size
+Map
+.Ar size
+gigabytes of RAM.
+.It Fl k Ar size
+Map
+.Ar size
+kilobytes of RAM.
+.It Fl m Ar size
+Map
+.Ar size
+megabytes of RAM.
+.It Fl r Ar n
+Repeat the measurement
+.Ar n
+times.
+.It Fl s Ar secs
+Sleeps for
+.Ar secs
+seconds before...
+.It Fl t
+Print the title.
+.It Fl v
+Verbose mode.
+Causes
+.Nm
+to print debugging messages.
+.It Fl z
+Use
+.Fn bzero
+to fault the pages in.
+.El
+.Sh EXIT STATUS
+.Ex -std 
