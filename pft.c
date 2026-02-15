@@ -1,3 +1,6 @@
+/*
+ * SPDX-License-Identifier: GPL-2.0
+ */
 
 #include <sys/types.h>
 #include <sys/ipc.h>
@@ -39,11 +42,11 @@ double 		faults_per_sec_per_cpu;
 void           *test(void *);
 void 		launch(void);
 
-__dead void
-usage(void)
+void
+usage(char *progname)
 {
 	fprintf(stderr, "usage: %s [-vzt] [-k|m|g size] [-f count] [-r number] "
-	    "[-s sec] \n", getprogname());
+	    "[-s sec] \n", progname);
 	exit(1);
 }
 
@@ -85,7 +88,7 @@ main(int argc, char *argv[])
 			title++;
 			break;
 		default:
-			usage();
+			usage(argv[0]);
 		}
 	}
 
